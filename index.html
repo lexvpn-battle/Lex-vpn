@@ -1,103 +1,126 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LEX VPN</title>
+<title>LEX VPN — Твой интернет. Твои правила.</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  color: white;
-  background: radial-gradient(circle at top, #39206b, #100b1d 65%);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 24px;
+*{box-sizing:border-box}
+body{
+ margin:0;padding:25px;min-height:100vh;
+ font-family:Arial,sans-serif;color:white;
+ background:radial-gradient(circle at top,#39206b,#100b1d 70%);
 }
-.app {
-  width: 100%;
-  max-width: 440px;
-  padding: 30px 22px;
-  background: #191329;
-  border: 1px solid #49316e;
-  border-radius: 24px;
-  text-align: center;
-  box-shadow: 0 20px 60px #0006;
+.container{max-width:950px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:65px}
+.logo{font-size:27px;font-weight:900;color:#c5a4ff;letter-spacing:3px}
+nav a{color:#d9c9f5;text-decoration:none;margin-left:20px}
+.hero{text-align:center;margin-bottom:65px}
+h1{font-size:clamp(36px,7vw,60px);margin:15px 0}
+h1 span{color:#bd91ff}
+.subtitle{color:#b9afca;font-size:18px;line-height:1.6}
+.button{
+ display:inline-block;padding:15px 25px;border-radius:13px;
+ background:linear-gradient(90deg,#9655ff,#c071ff);
+ color:white;text-decoration:none;font-weight:bold;margin-top:20px
 }
-.logo {
-  font-size: 36px;
-  font-weight: 800;
-  letter-spacing: 3px;
-  color: #c5a4ff;
+h2{text-align:center;margin:35px 0}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.plan{
+ background:#191329;border:1px solid #49316e;border-radius:20px;
+ padding:25px;text-align:center
 }
-.subtitle { color: #b9afca; margin: 10px 0 28px; }
-h2 { font-size: 19px; }
-.servers { display: grid; gap: 10px; margin: 18px 0; }
-.server {
-  padding: 15px;
-  border: 1px solid #493c60;
-  border-radius: 13px;
-  background: #241b35;
-  color: white;
-  text-align: left;
-  font-size: 16px;
-  cursor: pointer;
+.plan h3{color:#c5a4ff;font-size:21px}
+.price{font-size:34px;font-weight:bold;margin:20px 0}
+.plan p{color:#b9afca}
+.plan .button{width:100%;margin-top:15px}
+.info{
+ margin-top:45px;padding:25px;background:#191329;
+ border:1px solid #49316e;border-radius:20px;text-align:center
 }
-.server.active {
-  border-color: #bb91ff;
-  background: #392452;
+.info p{color:#b9afca;line-height:1.6}
+footer{text-align:center;color:#9588aa;font-size:13px;margin:35px 0 10px}
+@media(max-width:550px){
+ header{display:block;text-align:center;margin-bottom:45px}
+ nav{margin-top:20px}
+ nav a{margin:0 8px;font-size:14px}
 }
-.connect {
-  width: 100%;
-  padding: 16px;
-  border: 0;
-  border-radius: 13px;
-  background: linear-gradient(90deg, #9655ff, #c071ff);
-  color: white;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-}
-#message { color: #d8c6f5; min-height: 40px; line-height: 1.5; }
-footer { color: #9588aa; font-size: 12px; margin-top: 20px; }
 </style>
 </head>
 <body>
-<main class="app">
-  <div class="logo">LEX VPN</div>
-  <p class="subtitle">Твой интернет. Твои правила.</p>
-  <h2>Выбери локацию</h2>
-  <div class="servers">
-    <button class="server active" data-country="Нидерланды">🇳🇱 Нидерланды</button>
-    <button class="server" data-country="Германия">🇩🇪 Германия</button>
-    <button class="server" data-country="США">🇺🇸 США</button>
+<div class="container">
+
+<header>
+ <div class="logo">LEX VPN</div>
+ <nav>
+  <a href="#plans">Тарифы</a>
+  <a href="#about">О проекте</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <h1>Твой интернет.<br><span>Твои правила.</span></h1>
+ <p class="subtitle">
+  Добро пожаловать в LEX VPN.<br>
+  Выбирай тариф и следи за своей подпиской через Telegram.
+ </p>
+ <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">
+  Открыть Telegram-бота
+ </a>
+</section>
+
+<section id="plans">
+ <h2>Наши тарифы</h2>
+ <div class="plans">
+
+  <div class="plan">
+   <h3>1 месяц</h3>
+   <div class="price">100 ₽</div>
+   <p>30 дней доступа</p>
+   <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">
+    Выбрать тариф
+   </a>
   </div>
-  <button class="connect" id="connect">Подключить LEX VPN</button>
-  <p id="message">Выбрана локация: Нидерланды</p>
-  <footer>LEX VPN · Веб-интерфейс</footer>
-</main>
-<script>
-const servers = document.querySelectorAll(".server");
-const message = document.getElementById("message");
-let country = "Нидерланды";
 
-servers.forEach(function(server) {
-  server.addEventListener("click", function() {
-    servers.forEach(function(item) {
-      item.classList.remove("active");
-    });
-    server.classList.add("active");
-    country = server.dataset.country;
-    message.textContent = "Выбрана локация: " + country;
-  });
-});
+  <div class="plan">
+   <h3>3 месяца</h3>
+   <div class="price">300 ₽</div>
+   <p>90 дней доступа</p>
+   <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">
+    Выбрать тариф
+   </a>
+  </div>
 
-document.getElementById("connect").addEventListener("click", function() {
-  message.textContent = "Сервер " + country + " пока не настроен. Это пока интерфейс сайта, а не действующее VPN-соединение.";
-});
-</script>
+  <div class="plan">
+   <h3>12 месяцев</h3>
+   <div class="price">700 ₽</div>
+   <p>365 дней доступа</p>
+   <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">
+    Выбрать тариф
+   </a>
+  </div>
+
+ </div>
+</section>
+
+<section class="info" id="about">
+ <h2>Как получить доступ?</h2>
+ <p>
+  1. Открой Telegram-бота LEX VPN.<br>
+  2. Выбери подходящий тариф.<br>
+  3. Дождись подтверждения оплаты администратором.<br>
+  4. Получи доступ после настройки VPN-сервера.
+ </p>
+ <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">
+  Перейти в бот
+ </a>
+</section>
+
+<footer>
+ LEX VPN · Официальный сайт
+</footer>
+
+</div>
 </body>
 </html>
