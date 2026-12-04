@@ -23,7 +23,8 @@ h1 span{color:#bd91ff}
 .button{
  display:inline-block;padding:15px 25px;border-radius:13px;
  background:linear-gradient(90deg,#9655ff,#c071ff);
- color:white;text-decoration:none;font-weight:bold;margin-top:20px
+ color:white;text-decoration:none;font-weight:bold;margin-top:20px;
+ border:0;cursor:pointer
 }
 h2{text-align:center;margin:35px 0}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
@@ -41,10 +42,35 @@ h2{text-align:center;margin:35px 0}
 }
 .info p{color:#b9afca;line-height:1.6}
 footer{text-align:center;color:#9588aa;font-size:13px;margin:35px 0 10px}
+.admin{
+ margin-top:55px;padding:25px;background:#191329;
+ border:1px solid #49316e;border-radius:20px
+}
+.admin h2{margin-top:5px}
+.admin input,.admin select{
+ width:100%;padding:13px;margin:7px 0 12px;
+ border-radius:10px;border:1px solid #594477;
+ background:#100b1d;color:white;font-size:15px
+}
+.admin button{margin:7px 5px 7px 0}
+.admin-status{color:#c5a4ff;min-height:22px;margin:12px 0}
+.admin-table{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px}
+.admin-table th,.admin-table td{
+ padding:12px 8px;text-align:left;border-bottom:1px solid #49316e;
+ overflow-wrap:anywhere
+}
+.admin-table th{color:#c5a4ff}
+.danger{background:#9e354b}
+.logout{background:#49316e}
+.hidden{display:none}
+.small{font-size:13px;color:#b9afca;line-height:1.5}
 @media(max-width:550px){
  header{display:block;text-align:center;margin-bottom:45px}
  nav{margin-top:20px}
  nav a{margin:0 8px;font-size:14px}
+ .admin{padding:16px}
+ .admin-table{font-size:12px}
+ .admin-table th,.admin-table td{padding:9px 4px}
 }
 </style>
 </head>
@@ -73,34 +99,24 @@ footer{text-align:center;color:#9588aa;font-size:13px;margin:35px 0 10px}
 <section id="plans">
  <h2>Наши тарифы</h2>
  <div class="plans">
-
   <div class="plan">
    <h3>1 месяц</h3>
    <div class="price">100 ₽</div>
    <p>30 дней доступа</p>
-   <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">
-    Выбрать тариф
-   </a>
+   <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">Выбрать тариф</a>
   </div>
-
   <div class="plan">
    <h3>3 месяца</h3>
    <div class="price">300 ₽</div>
    <p>90 дней доступа</p>
-   <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">
-    Выбрать тариф
-   </a>
+   <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">Выбрать тариф</a>
   </div>
-
   <div class="plan">
    <h3>12 месяцев</h3>
    <div class="price">700 ₽</div>
    <p>365 дней доступа</p>
-   <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">
-    Выбрать тариф
-   </a>
+   <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">Выбрать тариф</a>
   </div>
-
  </div>
 </section>
 
@@ -112,15 +128,204 @@ footer{text-align:center;color:#9588aa;font-size:13px;margin:35px 0 10px}
   3. Дождись подтверждения оплаты администратором.<br>
   4. Получи доступ после настройки VPN-сервера.
  </p>
- <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">
-  Перейти в бот
- </a>
+ <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">Перейти в бот</a>
 </section>
 
-<footer>
- LEX VPN · Официальный сайт
-</footer>
+<section class="admin">
+ <h2>Панель администратора</h2>
+ <p class="small">Доступ только для администратора LEX VPN.</p>
 
+ <div id="login">
+  <label for="password">Пароль администратора</label>
+  <input id="password" type="password" placeholder="Введи ADMIN_PASSWORD">
+  <button class="button" id="loginButton">Войти</button>
+ </div>
+
+ <div id="dashboard" class="hidden">
+  <p class="admin-status" id="status"></p>
+
+  <h3>Выдать или продлить подписку</h3>
+  <label for="telegramId">Telegram ID пользователя</label>
+  <input id="telegramId" inputmode="numeric" placeholder="Например, 123456789">
+
+  <label for="days">Срок подписки</label>
+  <select id="days">
+   <option value="30">30 дней</option>
+   <option value="90">90 дней</option>
+   <option value="365">365 дней</option>
+  </select>
+
+  <button class="button" id="grantButton">Выдать / продлить</button>
+  <button class="button logout" id="refreshButton">Обновить список</button>
+  <button class="button logout" id="logoutButton">Выйти</button>
+
+  <h3>Подписки пользователей</h3>
+  <div style="overflow-x:auto">
+   <table class="admin-table">
+    <thead>
+     <tr>
+      <th>Telegram ID</th>
+      <th>Окончание</th>
+      <th>Действие</th>
+     </tr>
+    </thead>
+    <tbody id="subscriptions">
+     <tr><td colspan="3">Войди и загрузи список</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<footer>LEX VPN · Официальный сайт</footer>
 </div>
+
+<script>
+const API = "https://lex-vpn-control.lrionovp965.workers.dev";
+let adminPassword = "";
+
+const login = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const statusBox = document.getElementById("status");
+const subscriptions = document.getElementById("subscriptions");
+
+function setStatus(message) {
+  statusBox.textContent = message;
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(API + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + adminPassword,
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Ошибка сервера: " + response.status);
+  }
+
+  return data;
+}
+
+async function loadSubscriptions() {
+  setStatus("Загружаю подписки...");
+  subscriptions.textContent = "";
+
+  try {
+    const rows = await api("/api/subscriptions");
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      subscriptions.innerHTML =
+        '<tr><td colspan="3">Подписок пока нет</td></tr>';
+    } else {
+      rows.forEach(user => {
+        const tr = document.createElement("tr");
+
+        const idCell = document.createElement("td");
+        idCell.textContent = user.telegram_id;
+
+        const dateCell = document.createElement("td");
+        const date = Number(user.expires_at);
+        dateCell.textContent = Number.isFinite(date)
+          ? new Date(date).toLocaleString("ru-RU")
+          : "Некорректная дата";
+
+        const actionCell = document.createElement("td");
+        const button = document.createElement("button");
+        button.className = "button danger";
+        button.textContent = "Отозвать";
+        button.addEventListener("click", () => revokeSubscription(user.telegram_id));
+
+        actionCell.appendChild(button);
+        tr.append(idCell, dateCell, actionCell);
+        subscriptions.appendChild(tr);
+      });
+    }
+
+    setStatus("Список подписок обновлён.");
+  } catch (error) {
+    setStatus(error.message);
+    subscriptions.textContent = "Не удалось загрузить список.";
+  }
+}
+
+async function revokeSubscription(id) {
+  if (!confirm("Точно отозвать подписку пользователя " + id + "?")) return;
+
+  try {
+    await api("/api/subscriptions?telegram_id=" + encodeURIComponent(id), {
+      method: "DELETE"
+    });
+    setStatus("Подписка отозвана.");
+    await loadSubscriptions();
+  } catch (error) {
+    setStatus(error.message);
+  }
+}
+
+document.getElementById("loginButton").addEventListener("click", async () => {
+  const password = document.getElementById("password").value;
+
+  if (!password) {
+    alert("Введи пароль администратора.");
+    return;
+  }
+
+  adminPassword = password;
+  document.getElementById("password").value = "";
+
+  try {
+    await loadSubscriptions();
+    login.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+  } catch (error) {
+    adminPassword = "";
+    alert(error.message);
+  }
+});
+
+document.getElementById("grantButton").addEventListener("click", async () => {
+  const telegramId = document.getElementById("telegramId").value.trim();
+  const days = Number(document.getElementById("days").value);
+
+  if (!/^\d{5,20}$/.test(telegramId)) {
+    setStatus("Проверь Telegram ID.");
+    return;
+  }
+
+  try {
+    await api("/api/subscriptions", {
+      method: "POST",
+      body: JSON.stringify({ telegram_id: telegramId, days })
+    });
+
+    document.getElementById("telegramId").value = "";
+    setStatus("Подписка выдана или продлена в базе данных.");
+    await loadSubscriptions();
+  } catch (error) {
+    setStatus(error.message);
+  }
+});
+
+document.getElementById("refreshButton").addEventListener("click", loadSubscriptions);
+
+document.getElementById("logoutButton").addEventListener("click", () => {
+  adminPassword = "";
+  login.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+  setStatus("");
+});
+
+document.getElementById("password").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    document.getElementById("loginButton").click();
+  }
+});
+</script>
 </body>
 </html>
