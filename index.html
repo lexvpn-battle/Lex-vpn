@@ -5,6 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LEX VPN — Твой интернет. Твои правила.</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -42,11 +45,11 @@ h2{text-align:center;margin:35px 0}
 }
 .info p{color:#b9afca;line-height:1.6}
 footer{text-align:center;color:#9588aa;font-size:13px;margin:35px 0 10px}
-.admin{
- margin-top:55px;padding:25px;background:#191329;
+.admin,.account{
+ margin-top:45px;padding:25px;background:#191329;
  border:1px solid #49316e;border-radius:20px
 }
-.admin h2{margin-top:5px}
+.admin h2,.account h2{margin-top:5px}
 .admin input,.admin select{
  width:100%;padding:13px;margin:7px 0 12px;
  border-radius:10px;border:1px solid #594477;
@@ -62,18 +65,37 @@ footer{text-align:center;color:#9588aa;font-size:13px;margin:35px 0 10px}
 .admin-table th{color:#c5a4ff}
 .danger{background:#9e354b}
 .logout{background:#49316e}
-.hidden{display:none}
+.hidden{display:none!important}
 .small{font-size:13px;color:#b9afca;line-height:1.5}
+.account-content{
+ background:#100b1d;border:1px solid #49316e;
+ border-radius:15px;padding:20px;margin-top:15px
+}
+.account-line{
+ display:flex;justify-content:space-between;gap:15px;
+ padding:12px 0;border-bottom:1px solid #49316e;
+ color:#b9afca
+}
+.account-line strong{color:white;text-align:right;overflow-wrap:anywhere}
+.account-message{
+ color:#c5a4ff;line-height:1.6;text-align:center;
+ padding:15px 5px
+}
+.status-active{color:#65df9a!important}
+.status-inactive{color:#ff8585!important}
 @media(max-width:550px){
+ body{padding:16px}
  header{display:block;text-align:center;margin-bottom:45px}
  nav{margin-top:20px}
  nav a{margin:0 8px;font-size:14px}
- .admin{padding:16px}
+ .admin,.account{padding:16px}
  .admin-table{font-size:12px}
  .admin-table th,.admin-table td{padding:9px 4px}
+ .account-line{font-size:14px}
 }
 </style>
 </head>
+
 <body>
 <div class="container">
 
@@ -82,6 +104,7 @@ footer{text-align:center;color:#9588aa;font-size:13px;margin:35px 0 10px}
  <nav>
   <a href="#plans">Тарифы</a>
   <a href="#about">О проекте</a>
+  <a href="#account">Моя подписка</a>
  </nav>
 </header>
 
@@ -94,6 +117,16 @@ footer{text-align:center;color:#9588aa;font-size:13px;margin:35px 0 10px}
  <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">
   Открыть Telegram-бота
  </a>
+</section>
+
+<!-- Личный кабинет пользователя -->
+<section class="account" id="account">
+ <h2>Моя подписка</h2>
+ <div id="accountContent" class="account-content">
+  <div class="account-message" id="accountMessage">
+   Проверяем подключение к Telegram...
+  </div>
+ </div>
 </section>
 
 <section id="plans">
@@ -131,6 +164,7 @@ footer{text-align:center;color:#9588aa;font-size:13px;margin:35px 0 10px}
  <a class="button" href="https://t.me/LEXVPN_ACCESS_BOT">Перейти в бот</a>
 </section>
 
+<!-- Панель администратора -->
 <section class="admin">
  <h2>Панель администратора</h2>
  <p class="small">Доступ только для администратора LEX VPN.</p>
@@ -193,6 +227,21 @@ function setStatus(message) {
   statusBox.textContent = message;
 }
 
+function formatDate(value) {
+  let timestamp = Number(value);
+
+  if (!Number.isFinite(timestamp) || timestamp <= 0) {
+    return "Некорректная дата";
+  }
+
+  if (timestamp < 1000000000000) {
+    timestamp *= 1000;
+  }
+
+  return new Date(timestamp).toLocaleString("ru-RU");
+}
+
+// Запросы администратора
 async function api(path, options = {}) {
   const response = await fetch(API + path, {
     ...options,
@@ -212,55 +261,55 @@ async function api(path, options = {}) {
   return data;
 }
 
+// Загрузка списка подписок
 async function loadSubscriptions() {
   setStatus("Загружаю подписки...");
   subscriptions.textContent = "";
 
-  try {
-    const rows = await api("/api/subscriptions");
+  const rows = await api("/api/subscriptions");
 
-    if (!Array.isArray(rows) || rows.length === 0) {
-      subscriptions.innerHTML =
-        '<tr><td colspan="3">Подписок пока нет</td></tr>';
-    } else {
-      rows.forEach(user => {
-        const tr = document.createElement("tr");
+  if (!Array.isArray(rows) || rows.length === 0) {
+    subscriptions.innerHTML =
+      '<tr><td colspan="3">Подписок пока нет</td></tr>';
+  } else {
+    rows.forEach(user => {
+      const tr = document.createElement("tr");
 
-        const idCell = document.createElement("td");
-        idCell.textContent = user.telegram_id;
+      const idCell = document.createElement("td");
+      idCell.textContent = user.telegram_id;
 
-        const dateCell = document.createElement("td");
-        const date = Number(user.expires_at);
-        dateCell.textContent = Number.isFinite(date)
-          ? new Date(date).toLocaleString("ru-RU")
-          : "Некорректная дата";
+      const dateCell = document.createElement("td");
+      dateCell.textContent = formatDate(user.expires_at);
 
-        const actionCell = document.createElement("td");
-        const button = document.createElement("button");
-        button.className = "button danger";
-        button.textContent = "Отозвать";
-        button.addEventListener("click", () => revokeSubscription(user.telegram_id));
+      const actionCell = document.createElement("td");
+      const button = document.createElement("button");
 
-        actionCell.appendChild(button);
-        tr.append(idCell, dateCell, actionCell);
-        subscriptions.appendChild(tr);
+      button.className = "button danger";
+      button.textContent = "Отозвать";
+      button.addEventListener("click", () => {
+        revokeSubscription(user.telegram_id);
       });
-    }
 
-    setStatus("Список подписок обновлён.");
-  } catch (error) {
-    setStatus(error.message);
-    subscriptions.textContent = "Не удалось загрузить список.";
+      actionCell.appendChild(button);
+      tr.append(idCell, dateCell, actionCell);
+      subscriptions.appendChild(tr);
+    });
   }
+
+  setStatus("Список подписок обновлён.");
 }
 
+// Отзыв подписки
 async function revokeSubscription(id) {
-  if (!confirm("Точно отозвать подписку пользователя " + id + "?")) return;
+  if (!confirm("Точно отозвать подписку пользователя " + id + "?")) {
+    return;
+  }
 
   try {
     await api("/api/subscriptions?telegram_id=" + encodeURIComponent(id), {
       method: "DELETE"
     });
+
     setStatus("Подписка отозвана.");
     await loadSubscriptions();
   } catch (error) {
@@ -268,6 +317,7 @@ async function revokeSubscription(id) {
   }
 }
 
+// Вход администратора
 document.getElementById("loginButton").addEventListener("click", async () => {
   const password = document.getElementById("password").value;
 
@@ -281,6 +331,7 @@ document.getElementById("loginButton").addEventListener("click", async () => {
 
   try {
     await loadSubscriptions();
+
     login.classList.add("hidden");
     dashboard.classList.remove("hidden");
   } catch (error) {
@@ -289,6 +340,7 @@ document.getElementById("loginButton").addEventListener("click", async () => {
   }
 });
 
+// Выдача или продление
 document.getElementById("grantButton").addEventListener("click", async () => {
   const telegramId = document.getElementById("telegramId").value.trim();
   const days = Number(document.getElementById("days").value);
@@ -299,21 +351,38 @@ document.getElementById("grantButton").addEventListener("click", async () => {
   }
 
   try {
-    await api("/api/subscriptions", {
+    const result = await api("/api/subscriptions", {
       method: "POST",
-      body: JSON.stringify({ telegram_id: telegramId, days })
+      body: JSON.stringify({
+        telegram_id: telegramId,
+        days
+      })
     });
 
     document.getElementById("telegramId").value = "";
-    setStatus("Подписка выдана или продлена в базе данных.");
+
+    setStatus(
+      result.notification_sent
+        ? "Подписка выдана. Уведомление отправлено."
+        : "Подписка выдана. Уведомление не отправлено."
+    );
+
     await loadSubscriptions();
   } catch (error) {
     setStatus(error.message);
   }
 });
 
-document.getElementById("refreshButton").addEventListener("click", loadSubscriptions);
+// Обновление списка
+document.getElementById("refreshButton").addEventListener("click", async () => {
+  try {
+    await loadSubscriptions();
+  } catch (error) {
+    setStatus(error.message);
+  }
+});
 
+// Выход администратора
 document.getElementById("logoutButton").addEventListener("click", () => {
   adminPassword = "";
   login.classList.remove("hidden");
@@ -326,6 +395,110 @@ document.getElementById("password").addEventListener("keydown", event => {
     document.getElementById("loginButton").click();
   }
 });
+
+// Личный кабинет Telegram
+async function loadMySubscription() {
+  const message = document.getElementById("accountMessage");
+  const content = document.getElementById("accountContent");
+
+  const telegram = window.Telegram && window.Telegram.WebApp;
+
+  if (!telegram || !telegram.initData) {
+    message.textContent =
+      "Чтобы увидеть свою подписку, открой LEX VPN через кнопку «Открыть LEX VPN» в Telegram-боте.";
+    return;
+  }
+
+  telegram.ready();
+  telegram.expand();
+
+  message.textContent = "Проверяем твою подписку...";
+
+  try {
+    const response = await fetch(API + "/api/my-subscription", {
+      method: "GET",
+      headers: {
+        "X-Telegram-Init-Data": telegram.initData
+      },
+      cache: "no-store"
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Не удалось проверить подписку."
+      );
+    }
+
+    content.textContent = "";
+
+    const title = document.createElement("h3");
+    title.textContent = "Твой аккаунт";
+    title.style.color = "#c5a4ff";
+    content.appendChild(title);
+
+    const idLine = document.createElement("div");
+    idLine.className = "account-line";
+
+    const idLabel = document.createElement("span");
+    idLabel.textContent = "Telegram ID";
+
+    const idValue = document.createElement("strong");
+    idValue.textContent = data.telegram_id;
+
+    idLine.append(idLabel, idValue);
+    content.appendChild(idLine);
+
+    const statusLine = document.createElement("div");
+    statusLine.className = "account-line";
+
+    const statusLabel = document.createElement("span");
+    statusLabel.textContent = "Статус подписки";
+
+    const statusValue = document.createElement("strong");
+
+    if (data.active) {
+      statusValue.textContent = "Активна";
+      statusValue.className = "status-active";
+    } else {
+      statusValue.textContent = "Не активна";
+      statusValue.className = "status-inactive";
+    }
+
+    statusLine.append(statusLabel, statusValue);
+    content.appendChild(statusLine);
+
+    const expiryLine = document.createElement("div");
+    expiryLine.className = "account-line";
+
+    const expiryLabel = document.createElement("span");
+    expiryLabel.textContent = "Действует до";
+
+    const expiryValue = document.createElement("strong");
+    expiryValue.textContent = data.expires_at
+      ? formatDate(data.expires_at)
+      : "Нет подписки";
+
+    expiryLine.append(expiryLabel, expiryValue);
+    content.appendChild(expiryLine);
+
+    const note = document.createElement("div");
+    note.className = "account-message";
+
+    note.textContent = data.active
+      ? "Твоя подписка активна. Спасибо, что пользуешься LEX VPN!"
+      : "У тебя пока нет активной подписки. Выбери тариф в разделе «Тарифы».";
+
+    content.appendChild(note);
+
+  } catch (error) {
+    message.textContent =
+      "Не удалось загрузить подписку: " + error.message;
+  }
+}
+
+loadMySubscription();
 </script>
 </body>
 </html>
